@@ -1,0 +1,104 @@
+{
+  "entities": {
+    "User": {
+      "title": "User Profile",
+      "description": "User profile with role, educational stats, progress, and achievements.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "name": { "type": "string" },
+        "role": { "type": "string", "enum": ["student", "teacher", "admin"] },
+        "streak": { "type": "integer" },
+        "lastActiveDate": { "type": "string" },
+        "xp": { "type": "integer" },
+        "badges": { "type": "array" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["uid", "email", "name", "role"]
+    },
+    "Chat": {
+      "title": "Chat Session",
+      "description": "An interactive learning session created by a student for a selected subject and topic.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "subject": { "type": "string" },
+        "topic": { "type": "string" },
+        "title": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "subject", "topic"]
+    },
+    "Message": {
+      "title": "Chat Message",
+      "description": "A single message inside a learning chat session (user question or AI response).",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "sender": { "type": "string", "enum": ["user", "ai"] },
+        "content": { "type": "string" },
+        "timestamp": { "type": "string" },
+        "structuredData": { "type": "object" }
+      },
+      "required": ["id", "sender", "content", "timestamp"]
+    },
+    "QuestionBankItem": {
+      "title": "Question Bank Item",
+      "description": "Curated or AI-generated questions and explanations aligned with CBSE Grade 5 curriculum.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "subject": { "type": "string" },
+        "topic": { "type": "string" },
+        "question": { "type": "string" },
+        "answer": { "type": "string" },
+        "keyPoints": { "type": "array" },
+        "example": { "type": "string" },
+        "difficulty": { "type": "string" },
+        "addedBy": { "type": "string" },
+        "createdAt": { "type": "string" }
+      },
+      "required": ["id", "subject", "topic", "question", "answer"]
+    },
+    "QuizAttempt": {
+      "title": "Quiz Attempt",
+      "description": "A student's attempt at a quiz, containing score, questions, and answers.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "subject": { "type": "string" },
+        "topic": { "type": "string" },
+        "score": { "type": "integer" },
+        "total": { "type": "integer" },
+        "timestamp": { "type": "string" },
+        "questions": { "type": "array" }
+      },
+      "required": ["id", "userId", "score", "total", "timestamp"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "User",
+      "description": "User profiles for student, teacher, or admin."
+    },
+    "/chats/{chatId}": {
+      "schema": "Chat",
+      "description": "Active and saved learning sessions."
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": "Message",
+      "description": "Messages inside a specific learning session."
+    },
+    "/questionBank/{questionId}": {
+      "schema": "QuestionBankItem",
+      "description": "Topic-wise CBSE aligned question bank accessible by teachers and students."
+    },
+    "/quizzes/{quizId}": {
+      "schema": "QuizAttempt",
+      "description": "Record of student quiz achievements."
+    }
+  }
+}

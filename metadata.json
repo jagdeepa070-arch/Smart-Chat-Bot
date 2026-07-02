@@ -1,0 +1,6 @@
+{
+  "name": "CBSE Grade 5 Smart Learning Assistant",
+  "description": "An interactive, child-friendly CBSE Grade 5 learning assistant with subject selections, real-time quizzes, educational videos, voice controls, and gamified progress statistics.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
