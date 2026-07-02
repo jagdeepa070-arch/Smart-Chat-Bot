@@ -11,15 +11,25 @@ const PORT = 3000;
 
 app.use(express.json());
 
-// Initialize server-side Gemini AI Client with custom User-Agent as required
-const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY,
-  httpOptions: {
-    headers: {
-      "User-Agent": "aistudio-build",
-    },
-  },
-});
+// Initialize server-side Gemini AI Client lazily to prevent startup crashes when GEMINI_API_KEY is missing
+let aiInstance: GoogleGenAI | null = null;
+function getGenAI(): GoogleGenAI {
+  if (!aiInstance) {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey) {
+      throw new Error("GEMINI_API_KEY environment variable is required.");
+    }
+    aiInstance = new GoogleGenAI({
+      apiKey,
+      httpOptions: {
+        headers: {
+          "User-Agent": "aistudio-build",
+        },
+      },
+    });
+  }
+  return aiInstance;
+}
 
 // Topic-wise Question Bank for CBSE Grade 5 Subjects
 // Provides instant high-quality data for children to explore immediately
@@ -165,7 +175,7 @@ ${historyText}
 
 Please generate the educational materials in JSON.`;
 
-    const response = await ai.models.generateContent({
+    const response = await getGenAI().models.generateContent({
       model: "gemini-3.5-flash",
       contents: userPrompt,
       config: {
