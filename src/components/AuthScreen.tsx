@@ -77,8 +77,8 @@ export default function AuthScreen({ onAuthSuccess }: AuthScreenProps) {
         onAuthSuccess(newUser);
       }
     } catch (err: any) {
-      console.error(err);
       if (err.code === "auth/operation-not-allowed" || err.message?.includes("operation-not-allowed") || err.message?.includes("not-allowed")) {
+        console.log("Email provider is not enabled in Firebase Console. Falling back to Local Session.");
         // Fall back immediately to localStorage so the application works seamlessly
         const localUid = "local_" + Math.random().toString(36).substring(2, 11);
         const fallbackUser: UserStats = {
@@ -97,6 +97,7 @@ export default function AuthScreen({ onAuthSuccess }: AuthScreenProps) {
         return;
       }
 
+      console.error(err);
       if (err.code === "auth/user-not-found" || err.code === "auth/wrong-password" || err.code === "auth/invalid-credential") {
         setError("Oops! Wrong email or password. Try using one of our Quick Demo accounts below!");
       } else if (err.code === "auth/email-already-in-use") {
@@ -170,8 +171,8 @@ export default function AuthScreen({ onAuthSuccess }: AuthScreenProps) {
 
       onAuthSuccess(profileData);
     } catch (err: any) {
-      console.error("Demo login error: ", err);
       if (err.code === "auth/operation-not-allowed" || err.message?.includes("operation-not-allowed") || err.message?.includes("not-allowed")) {
+        console.log("Demo login: Email provider is not enabled in Firebase. Falling back to Local Demo Session.");
         // Handle gracefully using local guest session
         const localUid = "local_" + demoRole;
         const profileData: UserStats = {
@@ -188,6 +189,7 @@ export default function AuthScreen({ onAuthSuccess }: AuthScreenProps) {
         localStorage.setItem("cbse_grade5_user", JSON.stringify(profileData));
         onAuthSuccess(profileData);
       } else {
+        console.error("Demo login error: ", err);
         setError("Demo access failed. Please try registering a custom account! Details: " + err.message);
       }
     } finally {
@@ -342,6 +344,24 @@ export default function AuthScreen({ onAuthSuccess }: AuthScreenProps) {
           >
             {isLogin ? "Need a custom account? Register here!" : "Already registered? Log in here!"}
           </button>
+        </div>
+
+        {/* Firebase Setup Hint Card */}
+        <div className="mt-6 p-4 bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/30 rounded-2xl relative z-10 text-left">
+          <div className="flex gap-2.5 items-start">
+            <ShieldAlert className="h-5 w-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+            <div>
+              <h4 className="text-xs font-bold text-amber-800 dark:text-amber-300">
+                🛠️ Firebase Authentication Setup Instructions:
+              </h4>
+              <p className="text-[11px] text-amber-700 dark:text-amber-400 mt-1 leading-relaxed">
+                If you encounter a <code className="bg-amber-100 dark:bg-amber-900 px-1 py-0.5 rounded font-mono font-bold text-amber-900 dark:text-amber-200">auth/operation-not-allowed</code> error, please go to your <strong className="font-extrabold">Firebase Console &gt; Authentication &gt; Sign-in method</strong> and enable the <strong className="font-extrabold">Email/Password</strong> provider.
+              </p>
+              <p className="text-[11px] text-amber-600 dark:text-amber-500 mt-1">
+                (The app automatically falls back to an offline local session if disabled so you can still study/test everything!)
+              </p>
+            </div>
+          </div>
         </div>
 
         {/* Quick Play / Demo Login section */}
